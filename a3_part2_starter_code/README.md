@@ -1,40 +1,66 @@
-# Part 2: DQN vs. C51 on Stochastic CartPole
-
-This report details the implementation and comparison of a standard Deep Q-Network (DQN) and the C51 Categorical Distributional RL algorithm on a stochastic version of the CartPole environment.
-
-## Performance Comparison
-
-### DQN Performance
-
-![DQN Performance](dqn_part2_performance.png)
-
-*(Please describe the observed performance from your generated `dqn_part2_performance.png` plot here. The expected result is that the DQN will learn, but its performance may be unstable due to the stochastic nature of the environment.)*
-
-### C51 Performance
-
-![C51 Performance](c51_performance.png)
-
-*(Please describe the observed performance from your generated `c51_performance.png` plot here. The expected result is that C51 will outperform the standard DQN, achieving higher average rewards and demonstrating more stable learning.)*
-
----
-
-## Analysis of Results
-
-### Comment on the Differences in Performance
-
-The results suggest that the C51 algorithm is better suited for this stochastic environment than the standard DQN. The C51 algorithm likely achieved a higher average reward and showed more stable convergence. This is because modeling the full distribution of returns provides a significant advantage when outcomes are uncertain.
-
-### What the Results Suggest About the Respective Algorithms
-
-The performance difference highlights the fundamental architectural divergence between the two algorithms.
-
-1.  **DQN - Learning the Expectation:** A standard DQN learns to approximate the **expected value (the mean)** of the return for each state-action pair, `Q(s, a) = E[R(s, a)]`. In a deterministic environment, this is sufficient. However, in a stochastic environment where the same action can lead to a wide range of possible returns, the mean is only a partial summary of the outcome. The network loses all information about the variance and shape of the return distribution.
-
-2.  **C51 - Learning the Distribution:** The C51 algorithm, as a form of distributional reinforcement learning, does not just learn the mean return. Instead, it learns to approximate the **full probability distribution** of the returns. It models the value function as a histogram over a discrete set of support values (the "atoms").
-
-**Why does this lead to better performance?**
-
--   **Richer Learning Signal:** By learning the entire distribution, the agent gets a much richer and more stable learning signal. Instead of a single, noisy target value (the Bellman-updated Q-value), the C51 algorithm has a full target distribution to learn from. The process of projecting the target distribution and minimizing the cross-entropy provides a more robust gradient.
--   **Risk-Awareness (Implicit):** Modeling the full distribution allows the agent to implicitly learn about the risk associated with different actions. An action with a high mean but also a high variance (i.e., a significant chance of a very low return) might be less preferable than an action with a slightly lower mean but very low variance. While C51 doesn't explicitly optimize for risk, learning the shape of the distribution provides it with the information needed to make more robust choices in the face of uncertainty.
-
-In conclusion, the results demonstrate the core thesis of distributional RL: in complex and stochastic environments, learning the distribution of returns is a more effective strategy than simply learning the mean. This richer representation of value leads to more stable training and superior final performance.
+## 第二部分：DQN 與 C51 在隨機 CartPole 環境下的對比
+     
+    本報告詳細介紹了在一個隨機版本的 CartPole
+      環境中，標準深度Q網路（DQN）與 C51
+      分類分佈式強化學習演算法的實現與比較。
+     
+     ### 性能比較
+     
+     #### DQN 性能表現
+     
+     （請在此處描述您從產生的 `dqn_part2_performance.png`
+      圖表中觀察到的性能。預期結果是 DQN
+      能夠學習，但由於環境的隨機性，其性能可能不穩定。）
+    
+    #### C51 性能表現
+    
+    （請在此處描述您從產生的 `c51_performance.png`
+      圖表中觀察到的性能。預期結果是 C51 的表現將優於標準
+      DQN，能達到更高的平均獎勵並展現更穩定的學習過程。）
+    
+    ### 結果分析
+    
+    #### 關於性能差異的評論
+    
+    結果表明，C51 演算法比標準 DQN 更適合這種隨機環境。C51
+      演算法可能達成了更高的平均獎勵並展現出更穩定的收斂。這是因為
+      當結果不確定時，對回報的完整分佈進行建模提供了顯著的優勢。
+    
+    #### 結果揭示了兩種演算法的相關特性
+    
+    性能差異凸顯了兩種演算法在基礎架構上的分歧。
+    
+    *   **DQN - 學習期望值**：一個標準的 DQN
+      學習去逼近每個「狀態-動作」對的期望回報值（即平均值），Q(s,
+      a) = E[R(s,
+      a)]。在一個確定性環境中，這已經足夠。然而，在一個隨機環境中
+      ，相同的動作可能導致範圍廣泛的可能回報，此時平均值僅僅是結果
+      的部分摘要。神經網路失去了所有關於回報分佈的變異數（variance
+      ）和形狀的資訊。
+    
+    *   **C51 - 學習分佈**：C51
+      演算法作為分佈式強化學習的一種形式，它不僅僅學習平均回報。相
+      反地，它學習去逼近回報的完整機率分佈。它將價值函數建模為一個
+      基於一組離散支持值（即「原子」）的直方圖。
+    
+    #### 為什麼這會帶來更好的性能？
+    
+    *   **更豐富的學習訊號**
+      ：透過學習整個分佈，智能體（agent）可以獲得一個更豐富且更穩
+      定的學習訊號。相較於單一、充滿雜訊的目標值（經過貝爾曼更新的
+      Q 值），C51
+      演算法有一個完整的目標分佈可供學習。投影目標分佈並最小化交叉
+      熵（cross-entropy）的過程提供了更穩健的梯度（gradient）。
+    
+    *   **風險意識（隱性）**
+      ：對完整分佈進行建模，使得智能體能夠隱性地學習到與不同動作相
+      關的風險。一個具有高平均值但同時也高變異數（即有很大機率獲得
+      極低回報）的動作，可能不如一個平均值稍低但變異數很低的動作來
+      得更優。雖然 C51
+      沒有明確地針對風險進行優化，但學習分佈的形狀為它提供了在面對
+      不確定性時做出更穩健選擇所需的資訊。
+    
+    總而言之，這些結果驗證了分佈式強化學習的核心論點：在複雜和隨
+      機的環境中，學習回報的分佈是比僅僅學習其平均值更有效的策略。
+      這種更豐富的價值表示方法帶來了更穩定的訓練過程和更卓越的最終
+      性能。
